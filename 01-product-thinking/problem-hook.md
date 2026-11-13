@@ -1,53 +1,20 @@
-# Problem Hook & Value Proposition: [StreamLine / RouteLogic / your initiative]
+# Problem Hook & Value Proposition, Module 1
 
-> **Module 1 · ★ Deliverable 1.** Repo file `01-product-thinking/problem-hook.md` — part of your submission.
-> Do the lab in the **Module 1 · Exercise 2 Guide** (linked from the Module 1 deck), then click **⬇ Download .md** — it saves as this exact file. Commit it here.
-> It becomes the **Problem, Value & Hypothesis** slide of your Module 6 final deck. (Your Module 1 · Exercise 1 discovery map lands in `strategic-map.md`.)
+- **Scenario:** RouteLogic Velocity (B2B)
 
-## 1. Chosen scenario
+## Strategic crisis
+- The largest enterprise account leaves. It is already trialing a leaner competitor and calling RouteLogic an administrative burden. If it churns, RouteLogic loses its biggest source of revenue and the reference customer that other fleets look to when choosing a vendor.
+- Falling frontline usage becomes non-renewal. The people who coordinate fleets in real time are using the product less. When contracts come up for renewal, executives will see a platform their operations team has stopped using, and that is hard to defend on price. Example: if dispatchers move back to phone calls and spreadsheets, RouteLogic is left as a reporting and compliance record that a competitor can replace piece by piece.
+- RouteLogic’s market position shifts from the most powerful platform to one that is too heavy for time-sensitive work. The competitor wins the daily workflow first, which is where adoption and loyalty form, and can add enterprise features later. RouteLogic has no easy way to move the other direction, because it would have to remove features that some customers depend on.
 
-**Path:** _StreamLine Spotlight (B2C) · RouteLogic Velocity (B2B) · my own initiative_
+## Moment of misery
+The user is currently forced to run live dispatch through phone calls, group texts, Google Sheets, and pen and paper, then re-enter the changes in RouteLogic afterward, because updating the system takes longer than the situation allows. Extra people end up tracking changes by hand, and RouteLogic is left as an after-the-fact record.
 
-_One line on why you picked it._
+## Problem hook
+We must solve the risk of losing our daily users by addressing the slow updates that push live fleet work onto calls, texts and spreadsheets.
 
-## 2. The strategic crisis
+## Value proposition
+For Fleet coordinators, we will Changing a plan is fast enough to do inside RouteLogic, so the team stops relying on calls, texts and side spreadsheets. Compliance and reporting capabilities stay available to the enterprise admins who need them. because Our largest account is trialing a leaner competitor and coordinator usage is already falling, so we have to show RouteLogic can be simple without losing its depth before that decision is made..
 
-_The big-picture business risk. If the company does nothing for 12 months, what happens to its market position?_
-
-> If we do nothing for 12 months, the company will…
-
-## 3. The moment of misery
-
-_The specific point where the product fails the user, forcing a manual workaround (Google, spreadsheets, group texts, a competitor)._
-
-> The user is currently forced to…
-
-## 4. Problem hook
-
-_One urgent sentence fusing the business risk and the user pain, your pitch for why this is the most important thing to work on right now._
-
-> We must solve [business risk] by addressing [user pain]…
-
-## 5. Value proposition
-
-_Who it's for, the new value, and why it's urgent to launch now._
-
-> For **[who]**, we will **[value]** because **[urgent why]**.
-
-## 6. Cold-read self-review
-
-_Read your hook back as a skeptical stakeholder. If you don't feel the urgency, that's your data._
-
-| Question | Your answer |
-|---|---|
-| Is the business risk high-stakes enough to justify a new initiative? | _____ |
-| Is the moment of misery systemic, or just an edge case? | _____ |
-| Does the value proposition actually remove the obstacle? | _____ |
-
-## 7. Finalized hypothesis _(complete in Module 3)_
-
-> Based on [qual + quant evidence], I believe that [solving X] for [persona] will result in [outcome], as measured by a [X%] change in [success metric]. I will protect [guardrail metric] and make a go/no-go decision after [decision window].
-
-## Link to full artifact
-
-_[link to your Problem Hook Builder export]_
+## Cold-read self-review
+Reading it cold, the strongest part is being explicit about what the actual workarounds are. Fleet coordinators/ dispatchers running on calls, group text and spreadsheet is concrete and easy to picture. The weakest part is "slow updates" as that could mean performance or sync issues and boss would fail connecting it to the velocity initiative. i'll sharpen adn clarify what "slower" means
