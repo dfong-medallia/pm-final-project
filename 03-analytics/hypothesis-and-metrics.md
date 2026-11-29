@@ -6,12 +6,18 @@
 
 ## Finalized product hypothesis
 
-> Based on [qual + quant evidence], I believe that [solving X] for [persona] will result in [outcome], as measured by a [X%] change in [success metric]. I will protect [guardrail metric] and make a go/no-go decision after [decision window].
+> Based on fleet dispatchers relaying reassignments through WhatsApp because changes take 8–15 minutes to reach drivers (BUG-2044), and on 31 minutes/day of manual workarounds (up from 9) and a Coordinator NPS drop from +18 to −12, I believe that getting reassignments to drivers in near real time for Fleet Dispatchers will result in dispatchers making route changes inside RouteLogic instead of through WhatsApp and calls, as measured by at least 80% of reassignments confirmed by the driver within 3 minutes of the dispatcher saving them. I will protect Core Dispatch CSAT (at or above 4.1) and Driver CSAT (at or above 4.3), and make a go/no-go decision after a 2-week baseline and a 6-week pilot across at least 3 accounts (including the at-risk enterprise account) and at least 300 reassignments.
+
+**Decision rule:** Go if at least 80% of reassignments meet the 3-minute threshold by the end of the 6-week pilot and both CSAT guardrails hold. If either condition fails, stop and investigate the propagation path before scaling.
 
 ## Success metrics
 
 | Metric | Type | Target | Why it matters |
 |---|---|---|---|
-| _North-star_ | | _____ | _____ |
-| _Leading indicator_ | | _____ | _____ |
-| _Guardrail_ | | _____ | _____ |
+| Median time from reassignment saved to driver confirmation | North-star | Baseline measured in 2-week window; reduce from 8–15 min | Measures the core friction directly |
+| % of reassignments confirmed by the driver within 3 min of save | Leading indicator | ≥ 80% | Concrete, measurable signal that the propagation gap is closing |
+| % of reassignments followed by a call or WhatsApp message to the same driver within 15 min | Secondary (behavior) | Decreasing from baseline | Tests whether dispatchers actually stop using the workaround |
+| Core Dispatch CSAT (coordinators) | Guardrail | ≥ 4.1 (current baseline) | Protects the existing base |
+| Driver CSAT | Guardrail | ≥ 4.3 (current baseline) | Protects the receiving side of the workflow |
+
+**Definition of "confirmed":** The driver's app acknowledges or opens the updated route after the change is saved. Instrumentation must be in place before the 2-week baseline starts.
