@@ -86,7 +86,7 @@ Dispatchers stop calling drivers to check, and drivers are less likely to keep d
 **Success metrics**
 - **Primary (M3):** ≥ 80% of reassignment chains acknowledged by the driver within 3 min of the latest save, using server timestamps. Baseline: the 20% driver holdout group (no push), measured over the same window as the pilot.
 - **North star:** median time from latest save to driver acknowledgement, down from the 8–15 minute propagation delay.
-- **Guardrails:** Core Dispatch CSAT ≥ 4.1 and Driver CSAT ≥ 4.3.
+- **Guardrails:** Core Dispatch CSAT ≥ 4.0 and Driver CSAT ≥ 4.0.
 
 **Metric rules (M3)**
 - One M3 result per chain, timed from the latest save. Each chain counts once.
