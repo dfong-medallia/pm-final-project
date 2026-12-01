@@ -71,7 +71,117 @@ _____
 
 ## PRD snippets
 
-_The key elements of your simplified PRD._
+**Title:** Driver Alert + Acknowledgement (v1) · **Author:** Danica Fong (PM) · **Status:** Draft · **Target:** High-Fidelity Prototype
+
+### 1. The Big Picture
+
+**Vision:** A reassignment reaches the driver in seconds, and the dispatcher sees that it landed without making a call.
+
+**Press release**
+
+Today a reassignment takes 8–15 minutes to reach a driver, and RouteLogic sends no push on a route change (BUG-2044, Critical). Dispatchers close the gap by calling or texting the driver and then re-entering the change in RouteLogic, which costs them about 31 minutes a day. With Driver Alert + Acknowledgement, the moment a dispatcher saves a change, the assigned driver gets a push that opens the updated route. The driver taps Acknowledge once, and the dispatch board shows "Confirmed mm:ss" against that reassignment.
+
+Dispatchers stop calling drivers to check, and drivers are less likely to keep driving a stale route (UXR-02). Acknowledgement is an explicit driver tap, so the board only shows what a driver actually confirmed. The test runs on 3 accounts, including the at-risk enterprise account.
+
+**Success metrics**
+- **Primary (M3):** ≥ 80% of reassignments acknowledged by the driver within 3 min of save, using server timestamps. Baseline: Weeks 1–2 with push off.
+- **North star:** median time from save to driver acknowledgement, down from the 8–15 minute propagation delay.
+- **Guardrails:** Core Dispatch CSAT ≥ 4.0 and Driver CSAT ≥ 4.0.
+
+### 2. The Details
+
+**User stories**
+
+1. **As a fleet dispatcher,** I want each reassignment to show "Confirmed mm:ss" or "Not confirmed," so that I stop calling drivers to check.
+   - Board row updates within 10 s of the driver's tap.
+   - Status is readable without a phone call.
+   - A reassignment still unconfirmed at 3:00 shows an Overdue flag.
+
+2. **As a route driver,** I want a push that opens the changed route with one Acknowledge tap, so that I know my new stop order without reading a text thread.
+   - Tapping the push opens the route screen at the saved version.
+   - Changed stops are highlighted.
+   - One tap on Acknowledge records the confirmation, and the screen then shows "Acknowledged hh:mm:ss" from the server.
+
+3. **As a fleet dispatcher,** I want a second save to restart the clock, so that the board never shows an old acknowledgement as current.
+   - A new save sets the status to "Not confirmed" with the new save time.
+   - An acknowledgement of the earlier version does not close the new one.
+   - The clock runs from the latest save.
+
+**Screens to build (exactly 3)**
+
+1. **Entry point: driver push notification.**
+   - Title: "Route changed."
+   - Body: count of changed stops, e.g. "2 stops changed."
+   - Tap target opens screen 2.
+2. **Feature core: route screen (updated version).**
+   - Version label with the save time, e.g. "Updated 14:02."
+   - Changed stops highlighted.
+   - Full-width Acknowledge button, at least 44 pt tall.
+   - After tap: "Acknowledged 14:03," with the button disabled.
+   - If the route changes again while open: a "Route updated, review the new version" banner, and the Acknowledge button resets.
+3. **Success/confirmation: dispatch board reassignment row.**
+   - Reassignment ID, driver name, save time.
+   - Status: "Confirmed 02:14" or "Not confirmed."
+   - Overdue flag at 3:00, shown as text and an icon, not colour alone.
+
+**Functional requirements (from MUST HAVE)**
+
+1. A push is sent to the assigned driver within 10 s of save for ≥ 99% of saves, when push is enabled (pilot only).
+2. 100% of push taps open the route screen at the saved route version ID.
+3. One tap on Acknowledge writes one acknowledgement event. The screen shows the server-confirmed time, and no device time is stored.
+4. Save time and acknowledgement time are recorded at server receipt. An acknowledgement applies only to the latest version, and a new save resets the status to "Not confirmed."
+5. The board shows "Confirmed mm:ss" (acknowledgement minus save) or "Not confirmed," and refreshes within 10 s.
+6. The Overdue flag appears at 3:00:00 when there is no acknowledgement.
+7. Push is off during the baseline and on during the pilot, behind a feature flag. Save and acknowledgement logging runs in both periods.
+8. v1 accepts only changes within one driver's route. A driver-to-driver reassignment is blocked with "Not supported in v1."
+
+**Smart behaviors (If/Then)**
+
+| Situation | Outcome |
+|---|---|
+| Save, driver taps Acknowledge within 3:00 | Board: "Confirmed mm:ss" (≤ 03:00). Counts toward M3. |
+| Save, no tap by 3:00 | Board: "Not confirmed" with Overdue flag. No re-push in v1 (S2 is Could). |
+| Second save before acknowledgement | Clock restarts from the new save. Board shows "Not confirmed" with the new save time. |
+| Driver taps Acknowledge on a superseded version | Tap is blocked. Screen shows "Route updated, review the new version" and reloads. |
+| Push not delivered (no signal) | Status stays "Not confirmed"; Overdue flag at 3:00. Dispatcher sees the flag. |
+| Driver opens the route with no push (baseline) | Acknowledge is still available and is logged the same way. |
+| Driver-to-driver reassignment attempted | Save is blocked with "Not supported in v1." |
+
+**Technical constraints (what not to build)**
+- No external APIs: no real push provider, maps, ETA service, or messaging integration in the prototype.
+- No login: the prototype uses one hard-coded driver and one dispatcher view.
+- `useState` only: no backend, no storage library. State resets on reload.
+- No driving-mode detection and no offline cache in this build.
+
+### 3. The Logistics
+
+**Features out (from WON'T HAVE)**
+- Acknowledge as a notification action (the route screen only).
+- Driver-to-driver reassignment (v2).
+- Delivery confirmation (stage 3, under the BUG-2072 gap).
+- Offline route cache (B12, separate PRD).
+- The three-tap "mark delivered" flow (BUG-2055) and proof-of-delivery photo retries (BUG-2061).
+- Driver status lag fix (20–60 min).
+- WhatsApp integration and dashboards.
+- Automatic re-push at 3 min (Could; it fires after the M3 window closes).
+
+**Edge cases**
+- **Double tap on Acknowledge:** the second tap is ignored; one event is logged.
+- **Route changes while the driver has the screen open:** the banner appears, and a new Acknowledge is required.
+- **Device clock is wrong:** all timestamps come from the server, so device time is never used.
+- **Acknowledge tap fails (signal lost):** the button shows "Not sent, tap to retry." The screen never shows "Acknowledged" until the server confirms.
+- **Driver status lags 20–60 min:** the board may show "Not confirmed" for a driver who has already acknowledged. The dispatcher should check the route screen before calling. Logged as a known limit, not fixed in v1.
+- **Safety/hallucination guard:** the route screen renders only stop data from the saved reassignment record. The prototype never shows an ETA, and never shows "Acknowledged" without a server response.
+- **Open safety question:** Acknowledge is a tap on a screen the driver may use while moving. Does v1 need a driving mode, such as a single large button or a stopped-vehicle check, before the 80% target is set?
+
+**Decision log**
+1. **Acknowledge on the route screen only, not as a notification action.** A notification tap could confirm a change the driver never read. That would inflate M3 and hide the stale-route problem (UXR-02).
+2. **Automatic re-push moved to Could.** It fires at 3:00, after the M3 window closes, so it cannot move M3. Leaving it out keeps the pilot to one push and one tap.
+
+**Evals (proposed targets)**
+1. **Accuracy:** 100% of acknowledgements in the pilot log carry the server save time and the matching route version ID. Check a sample of 50 per account.
+2. **Time on task:** median time from opening the route screen to the Acknowledge tap is ≤ 10 s, in a prototype test with 5 drivers.
+3. **Safety trigger:** 0 "Acknowledged" states shown without a server response, and 0 acknowledgements recorded against superseded versions, across the prototype test script and the pilot log.
 
 _____
 
@@ -79,4 +189,4 @@ _____
 
 _A visual or interactive model of your proposed solution._
 
-_[screenshot or link to your prototype]_
+Prototype: `04-roadmap/prototype.html` (open in a browser; no dependencies). It shows the M3 core flow: a dispatcher saves a reassignment, the driver taps the push to the route screen and taps Acknowledge, and the board shows "Confirmed mm:ss", with the 3:00 overdue flag and a re-save that restarts the clock.
