@@ -92,7 +92,7 @@
 <header>
   <div>
     <h1>RouteLogic Velocity · Now / Next / Later</h1>
-    <p class="sub">Persona: Fleet Dispatcher · Primary metric M3: % of reassignments confirmed by the driver within 3 min of save · Guardrail: CSAT ≥ 4.0 · 4-week pilot, 3 accounts</p>
+    <p class="sub">Persona: Fleet Dispatcher · Primary metric M3: % of reassignments confirmed by the driver within 3 min of save · Guardrail: CSAT ≥ 4.0 · Phase 1 of the 6-week pilot in M3 (4 weeks, 3 accounts, ≥ 300 reassignments)</p>
   </div>
   <button class="toggle" id="theme" type="button" aria-pressed="false">Dark mode</button>
 </header>
@@ -103,12 +103,12 @@
   <div class="lanes">
     <section class="lane" aria-labelledby="h-now">
       <h2 id="h-now">Now</h2>
-      <p class="lane-note">This cycle: one major project (first shippable version) plus one quick win. Click a card for details.</p>
+      <p class="lane-note">Phase 1 (Weeks 1–4): one major project (B12) plus one quick win (B6), both Core. Click a card for details.</p>
       <div id="lane-now"></div>
     </section>
     <section class="lane" aria-labelledby="h-next">
       <h2 id="h-next">Next</h2>
-      <p class="lane-note">Next 1–2 cycles: scoped, not started.</p>
+      <p class="lane-note">Next 1–2 cycles: major projects, scoped but not started.</p>
       <div id="lane-next"></div>
     </section>
     <section class="lane" aria-labelledby="h-later">
@@ -129,26 +129,31 @@
 
 <script>
 const ITEMS = [
-  { id: "B1a", feature: "One-Click Compliance Checklist, v1", value: 5, effort: 3, quadrant: "Major Project", bucket: "70 Core", lane: "now",
-    rationale: "Attacks the 14.6-min compliance step that the team's goal targets; v1 is scoped to the pilot so 2 eng can ship it in 4 weeks.",
-    metric: "Compliance-step time (14.6-min baseline); guardrail: Core Dispatch CSAT ≥ 4.0",
-    ships: "Week 3 to the 3 pilot accounts: top compliance fields pre-filled from the dispatch record; coordinator reviews and submits.",
-    done: "Week 4 readout: median compliance-step time ≤ 7 min (proposed target, from 14.6-min baseline) and Core Dispatch CSAT ≥ 4.0." },
-  { id: "B6", feature: "Driver Alert Notifications, v1", value: 5, effort: 2, quadrant: "Quick Win", bucket: "20 Adjacent", lane: "now",
-    rationale: "Closes the missing push on route change (BUG-2044, Critical) and moves M3 directly; a driver-facing channel, so Adjacent.",
+  { id: "B6", feature: "Driver Alert + Acknowledgement, v1", value: 5, effort: 2, quadrant: "Quick Win", bucket: "70 Core", lane: "now",
+    rationale: "Driver push is part of the core dispatch workflow; closes the missing push on route change (BUG-2044, Critical) and is the confirmation signal M3 is measured on.",
     metric: "Primary M3: % of reassignments confirmed by the driver within 3 min of save; guardrail: driver CSAT ≥ 4.0",
-    ships: "Week 3: a push goes to the assigned driver when a route change is saved (route changes only).",
-    done: "Week 4 readout: M3 reported against the Week 1 baseline, driver CSAT ≥ 4.0. The ≥ 80% M3 target is a proposal until the baseline is in." },
-  { id: "B1", feature: "One-Click Compliance Checklist, full rollout", value: 5, effort: 4, quadrant: "Major Project", bucket: "70 Core", lane: "next",
-    rationale: "Full rollout only after B1a proves the pre-fill is accurate in the pilot.",
-    metric: "Compliance-step time; guardrail: Core Dispatch CSAT ≥ 4.0",
-    scope: "Extend pre-fill to all compliance fields and every account, gated on the B1a readout." },
+    ships: "Week 3: a push goes to the assigned driver when a route change is saved; the driver taps to acknowledge; the dispatch board shows confirmation time per reassignment.",
+    done: "Week 4 readout: M3 reported against the Week 1 baseline and driver CSAT ≥ 4.0. The ≥ 80% M3 target is a proposal until the baseline is in." },
+  { id: "B1a", feature: "One-Click Compliance Checklist, v1", value: 4, effort: 3, quadrant: "Major Project", bucket: "70 Core", lane: "next",
+    rationale: "Cuts the 14.6-min compliance step but does not move M3; sequenced after the Now items.",
+    metric: "Compliance-step time (14.6-min baseline); guardrail: Core Dispatch CSAT ≥ 4.0",
+    scope: "Pre-fill the top compliance fields from the dispatch record for the 3 pilot accounts; coordinator reviews and submits." },
   { id: "B3", feature: "Shift Handoff Wizard", value: 4, effort: 3, quadrant: "Major Project", bucket: "70 Core", lane: "next",
     rationale: "Saves ~6.8 min/day on handoff, but does not move M3 this cycle, so it waits behind the Now items.",
     metric: "Handoff time (~6.8 min/day saving); guardrail: Core Dispatch CSAT ≥ 4.0",
     scope: "Guided handoff steps for shift change, measured against the ~6.8 min/day saving." },
+  { id: "B12", feature: "Offline Route Cache", value: 4, effort: 3, quadrant: "Major Project", bucket: "70 Core", lane: "now",
+    rationale: "Drivers without signal can't acknowledge within 3 min, so they set the upper limit on M3.",
+    metric: "Primary M3, reported separately for low-signal routes; guardrail: driver CSAT ≥ 4.0",
+    ships: "Week 3: the assigned route is cached on the driver's device so a driver with no signal can still open and acknowledge it.",
+    done: "Week 4 readout: % of reassignments confirmed within 3 min is reported separately for low-signal routes." },
+  { id: "B1", feature: "One-Click Compliance Checklist, full rollout", value: 4, effort: 4, quadrant: "Major Project", bucket: "70 Core", lane: "later",
+    rationale: "Deliberately out of scope for this pilot (PM's own scoping decision); compliance does not move M3.",
+    metric: "Compliance-step time; guardrail: Core Dispatch CSAT ≥ 4.0",
+    outcome: "Compliance pre-fill extended to all fields and every account.",
+    source: "PM's own scoping decision: deliberately out of scope for this pilot." },
   { id: "B2", feature: "Smart Daily Report Auto-Fill", value: 4, effort: 4, quadrant: "Major Project", bucket: "10 Explore", lane: "later",
-    rationale: "Unproven AI generation for a compliance report; needs B1's structured data first. It is the explore bet, so it sits in Later.",
+    rationale: "Unproven AI generation for a compliance report; needs structured compliance data first. It is the explore bet, so it sits in Later.",
     metric: "Daily-report completion time; guardrail: Core Dispatch CSAT ≥ 4.0",
     outcome: "Coordinators review and submit a pre-drafted daily report in one click.",
     source: "Backlog row B2; no customer or stakeholder request on file." },
@@ -240,7 +245,7 @@ function renderMix() {
   const exp = Math.round(100 * count("Explore") / total);
   document.getElementById("mix").innerHTML =
     `<strong>Now lane mix (70 / 20 / 10):</strong> ${core} / ${adj} / ${exp} (Core / Adjacent / Explore), across ${now.length} items. ` +
-    `Two Now slots (one major project + one quick win) cannot hit 70 / 20 / 10 exactly.`;
+    `The pilot tests one core hypothesis: confirmation within 3 min rises when drivers are pushed the change and can acknowledge it, including on low-signal routes. Every Now item serves that test, so the lane has no Adjacent item. The Explore bet B2 stays in Later because no Explore item moves M3.`;
 }
 
 function setupCards() {
