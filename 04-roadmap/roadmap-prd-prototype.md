@@ -84,7 +84,7 @@ Today a reassignment takes 8–15 minutes to reach a driver, and RouteLogic send
 Dispatchers stop calling drivers to check, and drivers are less likely to keep driving a stale route (UXR-02). Acknowledgement is an explicit driver tap, so the board only shows what a driver actually confirmed. Push is always on. A 20% driver holdout group receives no push and serves as the baseline. The test runs on 3 accounts, including the at-risk enterprise account.
 
 **Success metrics**
-- **Primary (M3):** ≥ 80% of reassignment chains acknowledged by the driver within 3 min of the latest save, using server timestamps. Baseline: the 20% driver holdout group (no push), measured over the same window as the pilot.
+- **Primary (M3):** ≥ 80% of reassignment chains acknowledged by the driver within 3 min of the latest save, using server timestamps. Baseline: the 20% driver holdout group (no push), measured over a 1-week window before the pilot. That window also measures the time from sent to delivered.
 - **North star:** median time from latest save to driver acknowledgement, down from the 8–15 minute propagation delay.
 - **Guardrails:** Core Dispatch CSAT ≥ 4.0 and Driver CSAT ≥ 4.0.
 

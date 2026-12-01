@@ -6,7 +6,7 @@
 
 ## Finalized product hypothesis
 
-> Based on fleet dispatchers relaying reassignments through WhatsApp because changes take 8–15 minutes to reach drivers (BUG-2044), and on 31 minutes/day of manual workarounds (up from 9) and a Coordinator NPS drop from +18 to −12, I believe that getting reassignments to drivers in near real time for Fleet Dispatchers will result in dispatchers making route changes inside RouteLogic instead of through WhatsApp and calls, as measured by at least 80% of reassignments confirmed by the driver within 3 minutes of the dispatcher saving them. I will protect Core Dispatch CSAT (at or above 4.0) and Driver CSAT (at or above 4.0), and make a go/no-go decision after a 2-week baseline and a 6-week pilot across at least 3 accounts (including the at-risk enterprise account) and at least 300 reassignments.
+> Based on fleet dispatchers relaying reassignments through WhatsApp because changes take 8–15 minutes to reach drivers (BUG-2044), and on 31 minutes/day of manual workarounds (up from 9) and a Coordinator NPS drop from +18 to −12, I believe that getting reassignments to drivers in near real time for Fleet Dispatchers will result in dispatchers making route changes inside RouteLogic instead of through WhatsApp and calls, as measured by at least 80% of reassignments confirmed by the driver within 3 minutes of the dispatcher saving them. I will protect Core Dispatch CSAT (at or above 4.0) and Driver CSAT (at or above 4.0), and make a go/no-go decision after a 1-week baseline and a 6-week pilot across at least 3 accounts (including the at-risk enterprise account) and at least 300 reassignments.
 
 **Decision rule:** Go if at least 80% of reassignments meet the 3-minute threshold by the end of the 6-week pilot and both CSAT guardrails hold. If either condition fails, stop and investigate the propagation path before scaling.
 
@@ -14,7 +14,7 @@
 
 | Metric | Type | Target | Why it matters |
 |---|---|---|---|
-| Median time from reassignment saved to driver confirmation | North-star | Baseline: 20% driver holdout group (no push), measured in 2-week window; reduce from 8–15 min | Measures the core friction directly |
+| Median time from reassignment saved to driver confirmation | North-star | Baseline: 20% driver holdout group (no push), measured in a 1-week window, which also shows the time from sent to delivered; reduce from 8–15 min | Measures the core friction directly |
 | % of reassignments confirmed by the driver within 3 min of save | Leading indicator | ≥ 80% | Concrete, measurable signal that the propagation gap is closing |
 | % of reassignments followed by a call or WhatsApp message to the same driver within 15 min | Secondary (behavior) | Decreasing from baseline | Tests whether dispatchers actually stop using the workaround |
 | Core Dispatch CSAT (coordinators) | Guardrail | ≥ 4.0 (current baseline 4.1) | Protects the existing base |
