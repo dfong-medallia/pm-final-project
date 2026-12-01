@@ -10,6 +10,7 @@
     --accent: #1d4ed8; --accent-text: #ffffff;
     --ok-bg: #dcfce7; --ok-fg: #14532d;
     --warn-bg: #fef3c7; --warn-fg: #78350f;
+    --bad-bg: #fee2e2; --bad-fg: #7f1d1d;
     --pending-bg: #e5e7eb; --pending-fg: #1f2937;
     --phone-bg: #111827; --phone-fg: #f9fafb;
   }
@@ -18,6 +19,7 @@
     --accent: #93c5fd; --accent-text: #0f1115;
     --ok-bg: #14532d; --ok-fg: #dcfce7;
     --warn-bg: #78350f; --warn-fg: #fef3c7;
+    --bad-bg: #7f1d1d; --bad-fg: #fee2e2;
     --pending-bg: #374151; --pending-fg: #f3f4f6;
     --phone-bg: #000000; --phone-fg: #f9fafb;
   }
@@ -29,39 +31,41 @@
   h1 { font-size: 1.3rem; margin: 0 0 4px; }
   h2 { font-size: 1.05rem; margin: 0 0 8px; }
   .sub { color: var(--muted); margin: 0; font-size: 0.92rem; }
-  main { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(260px, 360px); gap: 24px; padding: 20px 24px; }
+  .guard { color: var(--text); font-size: 0.92rem; margin: 6px 0 0; font-weight: 600; }
+  main { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(260px, 360px); gap: 24px; padding: 20px 24px; }
   @media (max-width: 760px) { main { grid-template-columns: 1fr; } }
   section.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
-  button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--border); padding: 10px 14px;
+  button, select { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--border); padding: 8px 12px;
            background: var(--surface); color: var(--text); }
-  button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  button:disabled { opacity: 1; color: var(--muted); cursor: default; }
+  button:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
-  .primary:disabled { background: var(--pending-bg); color: var(--pending-fg); border-color: var(--border); }
-  .toggle { white-space: nowrap; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
   th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
   th { color: var(--muted); font-weight: 600; }
-  .chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; }
+  .chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; margin-right: 4px; }
   .chip-ok { background: var(--ok-bg); color: var(--ok-fg); }
   .chip-pending { background: var(--pending-bg); color: var(--pending-fg); }
   .chip-overdue { background: var(--warn-bg); color: var(--warn-fg); }
+  .chip-bad { background: var(--bad-bg); color: var(--bad-fg); }
   .muted { color: var(--muted); font-size: 0.9rem; }
-  .phone { background: var(--phone-bg); color: var(--phone-fg); border-radius: 26px; padding: 18px; min-height: 420px; }
-  .phone h2 { color: var(--phone-fg); }
+  .summary { margin-top: 12px; font-size: 0.92rem; }
+  .phone { background: var(--phone-bg); color: var(--phone-fg); border-radius: 26px; padding: 18px; min-height: 440px; }
+  .phone button, .phone select { background: #1f2937; color: #f9fafb; border-color: #374151; }
+  .phone .primary { background: #93c5fd; color: #0f1115; border-color: #93c5fd; }
   .phone .muted { color: #d1d5db; }
-  .notif { background: #1f2937; color: #f9fafb; border-radius: 12px; padding: 12px; margin-bottom: 12px; border: 1px solid #374151; }
+  .notif { display: block; width: 100%; text-align: left; background: #1f2937; color: #f9fafb; border-radius: 12px; padding: 12px; margin: 10px 0; border: 1px solid #374151; }
   .notif strong { display: block; }
-  .screen { background: var(--bg); color: var(--text); border-radius: 14px; padding: 14px; }
+  .static { background: #3f1d1d; color: #fee2e2; border-radius: 12px; padding: 12px; margin: 10px 0; }
+  .screen { background: var(--bg); color: var(--text); border-radius: 14px; padding: 14px; margin-top: 10px; }
   .stop { border-left: 4px solid var(--border); padding: 6px 10px; margin: 6px 0; background: var(--surface); border-radius: 6px; }
   .stop.changed { border-left-color: var(--accent); }
   .banner { background: var(--warn-bg); color: var(--warn-fg); padding: 8px 10px; border-radius: 8px; margin-bottom: 8px; font-size: 0.9rem; }
   .ack-state { margin-top: 10px; font-weight: 600; }
   .ack-button { width: 100%; min-height: 48px; font-size: 1.05rem; margin-top: 10px; }
-  .status-line { margin-top: 12px; }
-  .status-line p { margin: 4px 0; }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .sel { margin-bottom: 8px; }
+  .sel label { display: block; font-size: 0.9rem; margin-bottom: 4px; }
+  .sel select { width: 100%; }
   footer { color: var(--muted); font-size: 0.85rem; padding: 0 24px 24px; }
 </style>
 </head>
@@ -69,49 +73,38 @@
 <header>
   <div>
     <h1>Driver Alert + Acknowledgement (v1)</h1>
-    <p class="sub">Core flow: dispatcher saves a reassignment → driver is pushed → driver taps Acknowledge → board shows "Confirmed mm:ss". Overdue at 3:00. Guardrails CSAT ≥ 4.0.</p>
+    <p class="sub">Save → push → driver taps Acknowledge → board shows "Confirmed mm:ss". Overdue at 3:00 from the latest save.</p>
+    <p class="guard">Guardrails: Core Dispatch CSAT ≥ 4.1 · Driver CSAT ≥ 4.3</p>
   </div>
   <div class="row">
-    <button class="toggle" id="pushToggle" type="button" aria-pressed="false"></button>
-    <button class="toggle" id="theme" type="button" aria-pressed="false">Dark mode</button>
+    <button id="theme" type="button" aria-pressed="false">Dark mode</button>
   </div>
 </header>
 
 <main>
   <section class="panel" aria-labelledby="h-dispatch">
     <h2 id="h-dispatch">Dispatcher: dispatch board</h2>
-    <p class="muted">Driver: Marisol R. · Route R-214 · Changes within one driver's route only (v1).</p>
-    <div class="row" style="margin-bottom:12px">
-      <button class="primary" id="saveBtn" type="button">Save reassignment</button>
-      <span class="muted" id="saveHint"></span>
-    </div>
-    <table aria-label="Reassignments">
-      <thead><tr><th scope="col">Reassignment</th><th scope="col">Version</th><th scope="col">Saved</th><th scope="col">Status</th></tr></thead>
+    <p class="muted">One chain per driver. Each save adds a version; earlier unacknowledged versions become Superseded.</p>
+    <table aria-label="Reassignment chains">
+      <thead><tr><th scope="col">Driver</th><th scope="col">Chain</th><th scope="col">Versions</th><th scope="col">Latest status</th><th scope="col">Action</th></tr></thead>
       <tbody id="board"></tbody>
     </table>
-    <p class="muted status-line" id="boardNote"></p>
+    <p class="summary" id="summary"></p>
   </section>
 
   <section class="phone" aria-labelledby="h-driver">
     <h2 id="h-driver">Driver phone</h2>
-    <div id="notifArea"></div>
-    <div id="routeArea"></div>
+    <div id="phone"></div>
   </section>
 </main>
 
-<footer>Prototype only: state is in memory (useState-style) and resets on reload. No external APIs, no login. Driving-mode check is an open question and is not built.</footer>
+<footer>Prototype only: state is in memory and resets on reload. Push is always on. The 20% driver holdout is a PRD design, not shown here. No login, no external APIs.</footer>
 
 <script>
-// ---- State (single source of truth, re-rendered on every change) ----
-const state = {
-  pushOn: false,            // false = baseline (push off), true = pilot (push on)
-  latest: null,             // latest reassignment { id, version, saveTs, ackTs }
-  history: [],              // all saves, newest last
-  openVersion: null,        // version the driver currently has open on the route screen
-  notifVisible: false,      // push notification currently shown on the driver phone
-  message: ""               // transient message for the driver route screen
-};
-const OVERDUE_MS = 180000;  // 3:00 M3 window
+// ---- Constants (from the PRD) ----
+const SEND_MS = 1500;        // simulated server receipt for an online driver
+const DELIVERY_MS = 30000;   // no delivery receipt within 30 s = Not delivered
+const OVERDUE_MS = 180000;   // 3:00 M3 window, timed from the latest save
 const ROUTE_STOPS = [
   { name: "Depot pickup, 7 Oak St", changed: false },
   { name: "Stop 2: Hill Rd, drop 3 pallets", changed: true },
@@ -119,161 +112,229 @@ const ROUTE_STOPS = [
   { name: "Stop 4: Park Ave, unchanged", changed: false }
 ];
 
+// ---- State ----
+const DRIVERS = [
+  { id: "D1", name: "Marisol R.", route: "R-214", offline: false },
+  { id: "D2", name: "Tom K.", route: "R-207", offline: true },
+  { id: "D3", name: "Aisha N.", route: "R-331", offline: false },
+  { id: "D4", name: "Jun L.", route: "R-102", offline: false }
+];
+const state = {
+  selected: "D1",   // driver shown on the phone
+  chains: {},       // driverId -> { id, versions: [] }
+  opened: {},       // driverId -> version number open on the phone (null = none)
+  seq: 100
+};
+// version: { v, saveTs, receiptTs, ackTs, superseded, lowSignal }
+
+// ---- Helpers ----
+const $ = id => document.getElementById(id);
+const byId = id => DRIVERS.find(d => d.id === id);
+const latestOf = chain => (chain && chain.versions.length) ? chain.versions[chain.versions.length - 1] : null;
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 function fmtMMSS(ms) {
-  const s = Math.floor(ms / 1000);
-  const m = Math.floor(s / 60);
-  return String(m).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+  const s = Math.max(0, Math.floor(ms / 1000));
+  return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
 }
 function fmtClock(ts) {
   const d = new Date(ts);
-  return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") + ":" + String(d.getSeconds()).padStart(2, "0");
+  return [d.getHours(), d.getMinutes(), d.getSeconds()].map(n => String(n).padStart(2, "0")).join(":");
+}
+
+// Sequence for a version: Sending -> Not delivered -> Delivered -> Confirmed mm:ss
+function verStatus(v, now) {
+  if (v.ackTs) return { text: "Confirmed " + fmtMMSS(v.ackTs - v.saveTs), cls: "chip-ok" };
+  if (v.superseded) return { text: "Superseded", cls: "chip-pending" };
+  if (v.receiptTs) return { text: "Delivered", cls: "chip-pending" };
+  if (now - v.saveTs >= DELIVERY_MS) return { text: "Not delivered", cls: "chip-bad" };
+  return { text: "Sending", cls: "chip-pending" };
+}
+// Sort group: 0 Not delivered, 1 Overdue, 2 Not confirmed, 3 Confirmed, 4 No change yet
+function groupOf(chain, now) {
+  const v = latestOf(chain);
+  if (!v) return 4;
+  if (v.ackTs) return 3;
+  if (!v.receiptTs && now - v.saveTs >= DELIVERY_MS) return 0;
+  if (now - v.saveTs >= OVERDUE_MS) return 1;
+  return 2;
 }
 
 // ---- Actions ----
-function saveReassignment() {
+function saveChange(driverId) {
+  const d = byId(driverId);
   const now = Date.now();
-  const prevVersion = state.latest ? state.latest.version : 0;
-  // A new save restarts the clock; the earlier acknowledgement (if any) no longer applies.
-  state.latest = { id: "RA-" + (state.history.length + 1), version: prevVersion + 1, saveTs: now, ackTs: null };
-  state.history.push(state.latest);
-  state.notifVisible = state.pushOn;   // push fires only when push is on (pilot)
-  state.message = "";
+  const chain = state.chains[driverId] || (state.chains[driverId] = { id: "RA-" + (++state.seq), versions: [] });
+  // Earlier unacknowledged versions become Superseded: never overdue, excluded from M3.
+  chain.versions.forEach(x => { if (!x.ackTs) x.superseded = true; });
+  chain.versions.push({ v: chain.versions.length + 1, saveTs: now, receiptTs: null, ackTs: null, superseded: false, lowSignal: d.offline });
+  state.opened[driverId] = null;   // a new version needs a new open
   render();
 }
 
-function acknowledge(version) {
-  const r = state.latest;
-  if (!r) return;
-  if (version !== r.version) {
-    // Superseded version: blocked, screen reloads to the latest version.
-    state.message = "Route updated, review the new version.";
-    state.openVersion = r.version;
-    render();
-    return;
+function acknowledge(driverId, v) {
+  const chain = state.chains[driverId];
+  const latest = latestOf(chain);
+  if (!latest || v !== latest.v) return;   // superseded versions cannot be acknowledged
+  if (latest.ackTs) return;                 // double tap: logged once
+  latest.ackTs = Date.now();                // server receipt
+  render();
+}
+
+function openRoute(driverId) {
+  const latest = latestOf(state.chains[driverId]);
+  if (!latest) return;
+  state.opened[driverId] = latest.v;
+  render();
+}
+
+function bringOnline(driverId) {
+  const d = byId(driverId);
+  d.offline = false;
+  const latest = latestOf(state.chains[driverId]);
+  // Deliver the queued push. The clock keeps running from the save time.
+  if (latest && !latest.receiptTs) latest.receiptTs = Date.now();
+  render();
+}
+
+// Advance time-based delivery for online drivers (simulated receipt).
+function advance(now) {
+  Object.keys(state.chains).forEach(id => {
+    const v = latestOf(state.chains[id]);
+    if (!v || v.receiptTs || byId(id).offline) return;
+    if (now - v.saveTs >= SEND_MS) v.receiptTs = v.saveTs + SEND_MS;
+  });
+}
+
+// ---- Rendering (repaint only when markup changes, so clicks are not lost) ----
+const lastPaint = {};
+function paint(id, html) {
+  if (lastPaint[id] !== html) { $(id).innerHTML = html; lastPaint[id] = html; }
+}
+
+function renderBoard(now) {
+  const rows = DRIVERS.map(d => ({ d, chain: state.chains[d.id] || null }))
+    .map(r => ({ ...r, g: groupOf(r.chain, now), t: latestOf(r.chain) ? latestOf(r.chain).saveTs : 0 }))
+    .sort((a, b) => a.g - b.g || a.t - b.t);
+  const html = rows.map(r => rowHTML(r.d, r.chain, now)).join("");
+  paint("board", html);
+}
+
+function rowHTML(d, chain, now) {
+  const offline = d.offline ? ` <span class="chip chip-bad">Offline</span>` : "";
+  const driverCell = `<strong>${esc(d.name)}</strong>${offline}<div class="muted">${esc(d.route)}</div>`;
+  const action = `<button type="button" data-action="save" data-driver="${d.id}">Save change</button>`;
+  const v = latestOf(chain);
+  if (!v) {
+    return `<tr><td>${driverCell}</td><td colspan="3" class="muted">No change yet</td><td>${action}</td></tr>`;
   }
-  if (r.ackTs !== null) return;        // idempotent: double tap logs once
-  r.ackTs = Date.now();                 // server receipt, simulated
-  state.message = "";
-  render();
+  const st = verStatus(v, now);
+  const overdue = !v.ackTs && now - v.saveTs >= OVERDUE_MS;
+  const total = chain.versions.length;
+  const superseded = chain.versions.filter(x => x.superseded).length;
+  const elapsed = v.ackTs ? "" : `<div class="muted elapsed" data-save="${v.saveTs}"></div>`;
+  return `<tr>
+    <td>${driverCell}</td>
+    <td>${esc(chain.id)}</td>
+    <td>${total} version${total === 1 ? "" : "s"} · ${superseded} superseded</td>
+    <td><span class="chip ${st.cls}">${st.text}</span>${overdue ? `<span class="chip chip-overdue">Overdue</span>` : ""}${elapsed}</td>
+    <td>${action}</td>
+  </tr>`;
 }
 
-function openRoute() {
-  if (!state.latest) return;
-  state.openVersion = state.latest.version;
-  state.notifVisible = false;
-  render();
+function updateElapsed(now) {
+  document.querySelectorAll(".elapsed").forEach(el => {
+    el.textContent = "elapsed " + fmtMMSS(now - Number(el.dataset.save));
+  });
 }
 
-function togglePush() {
-  state.pushOn = !state.pushOn;
-  state.notifVisible = false;
-  render();
+function renderSummary(now) {
+  const chains = Object.keys(state.chains).map(id => ({ id, v: latestOf(state.chains[id]) })).filter(c => c.v);
+  const within = c => c.v.ackTs && c.v.ackTs - c.v.saveTs <= OVERDUE_MS;
+  const low = chains.filter(c => c.v.lowSignal);
+  const m3 = chains.filter(within).length;
+  const m3Low = low.filter(within).length;
+  $("summary").innerHTML =
+    `<strong>M3 this session:</strong> ${m3} of ${chains.length} chains confirmed within 3:00 (one result per chain, from the latest save; superseded versions excluded). ` +
+    `Low-signal chains reported separately: ${m3Low} of ${low.length}. Readout needs ≥ 300 chains; this session has ${chains.length}.`;
 }
 
-// ---- Rendering ----
-function statusFor(r, now) {
-  if (r.ackTs !== null) {
-    return { cls: "chip-ok", text: "Confirmed " + fmtMMSS(r.ackTs - r.saveTs) };
-  }
-  if (now - r.saveTs >= OVERDUE_MS) {
-    return { cls: "chip-overdue", text: "Not confirmed · Overdue" };
-  }
-  return { cls: "chip-pending", text: "Not confirmed" };
-}
-
-function renderBoard() {
-  const now = Date.now();
-  const tbody = document.getElementById("board");
-  if (state.history.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="4" class="muted">No reassignments yet. Save one to start the clock.</td></tr>';
+function routeScreen(d, chain, v, opened, now) {
+  const stops = ROUTE_STOPS.map(s => `<div class="stop ${s.changed ? "changed" : ""}">${s.changed ? "<strong>Changed · </strong>" : ""}${esc(s.name)}</div>`).join("");
+  let body;
+  if (opened !== v.v) {
+    body = `<div class="banner" role="alert">Route updated, review the new version.</div>
+      <button type="button" class="primary ack-button" data-action="open" data-driver="${d.id}">Load version v${v.v}</button>`;
+  } else if (v.ackTs) {
+    body = `<p class="ack-state">Acknowledged ${fmtClock(v.ackTs)}</p>`;
+  } else if (!v.receiptTs) {
+    body = `<p class="muted">Connecting…</p>`;
   } else {
-    tbody.innerHTML = state.history.slice().reverse().map(r => {
-      const st = statusFor(r, now);
-      const current = r === state.latest ? " (latest)" : " (superseded)";
-      return `<tr>
-        <td>${r.id}</td>
-        <td>v${r.version}${current}</td>
-        <td>${fmtClock(r.saveTs)}</td>
-        <td><span class="chip ${st.cls}">${st.text}</span></td>
-      </tr>`;
-    }).join("");
+    body = `<button type="button" class="primary ack-button" data-action="ack" data-driver="${d.id}" data-v="${v.v}">Acknowledge</button>`;
   }
-  const toggle = document.getElementById("pushToggle");
-  toggle.textContent = state.pushOn ? "Push: ON (pilot)" : "Push: OFF (baseline)";
-  toggle.setAttribute("aria-pressed", String(state.pushOn));
-  document.getElementById("saveHint").textContent = state.pushOn
-    ? "Push will fire to the driver on save."
-    : "Baseline: no push. The driver must open the route to see the change.";
-  document.getElementById("boardNote").textContent = state.latest
-    ? "Overdue flag shows at 3:00 when the driver has not acknowledged the latest version."
-    : "";
+  return `<div class="screen" aria-live="polite">
+    <p class="muted" style="margin:0">${esc(d.route)} · version v${opened} · saved ${fmtClock(v.saveTs)}</p>
+    ${stops}
+    ${body}
+  </div>`;
 }
 
-function renderDriver() {
-  const notif = document.getElementById("notifArea");
-  const route = document.getElementById("routeArea");
+function renderPhone(now) {
+  const d = byId(state.selected);
+  const chain = state.chains[d.id];
+  const v = latestOf(chain);
+  const select = `<div class="sel"><label for="driverSel">Viewing driver</label>
+    <select id="driverSel">${DRIVERS.map(x => `<option value="${x.id}" ${x.id === d.id ? "selected" : ""}>${esc(x.name)} · ${esc(x.route)}${x.offline ? " (offline)" : ""}</option>`).join("")}</select></div>`;
+  let html = select;
 
-  // Push notification (entry point). Tap opens the route at the saved version.
-  if (state.notifVisible && state.latest) {
-    const changed = ROUTE_STOPS.filter(s => s.changed).length;
-    notif.innerHTML = `<button class="notif" type="button" id="notifBtn" aria-label="Route changed, ${changed} stops changed. Open route.">
-      <strong>Route changed</strong>
-      <span>${changed} stops changed. Tap to open.</span>
-    </button>`;
-    document.getElementById("notifBtn").addEventListener("click", openRoute);
+  if (!v) {
+    html += `<p class="muted">No route change for ${esc(d.route)}. Save one on the dispatcher board.</p>`;
+  } else if (d.offline && !v.receiptTs) {
+    // Queued push: no signal, nothing to open yet.
+    html += `<div class="static" role="status"><strong>No signal</strong><br>Push queued. It delivers when the driver is back online. The clock keeps running from the save.</div>
+      <button type="button" class="primary" data-action="online" data-driver="${d.id}">Bring online</button>`;
   } else {
-    notif.innerHTML = "";
+    const opened = state.opened[d.id];
+    if (opened == null && v.receiptTs) {
+      const changed = ROUTE_STOPS.filter(s => s.changed).length;
+      html += `<button type="button" class="notif" data-action="open" data-driver="${d.id}" aria-label="Route changed, ${changed} stops changed. Open route.">
+        <strong>Route changed</strong><span>${changed} stops changed. Tap to open.</span></button>`;
+    } else if (opened == null) {
+      html += `<button type="button" data-action="open" data-driver="${d.id}">Open route ${esc(d.route)}</button>`;
+    }
+    if (opened != null) html += routeScreen(d, chain, v, opened, now);
   }
-
-  // Route screen (feature core). Visible only after the driver opens the route.
-  if (state.openVersion === null || !state.latest) {
-    route.innerHTML = `<p class="muted">No route open. ${state.pushOn ? "Waiting for a push." : "Push is off. Open the route to check for changes."}</p>
-      <button type="button" id="openBtn" ${state.latest ? "" : "disabled"}>Open route R-214</button>`;
-    const btn = document.getElementById("openBtn");
-    if (btn) btn.addEventListener("click", openRoute);
-    return;
-  }
-
-  const r = state.latest;
-  const viewingOld = state.openVersion !== r.version;
-  const acked = r.ackTs !== null && !viewingOld;
-  const stops = ROUTE_STOPS.map(s => `<div class="stop ${s.changed ? "changed" : ""}">${s.changed ? "<strong>Changed · </strong>" : ""}${s.name}</div>`).join("");
-
-  let bodyHTML;
-  if (viewingOld) {
-    bodyHTML = `<div class="banner" role="alert">${state.message || "Route updated, review the new version."}</div>
-      <button type="button" class="primary ack-button" id="reloadBtn">Load version v${r.version}</button>`;
-  } else if (acked) {
-    bodyHTML = `<p class="ack-state">Acknowledged ${fmtClock(r.ackTs)}</p>`;
-  } else {
-    bodyHTML = `${state.message ? `<div class="banner" role="alert">${state.message}</div>` : ""}
-      <button type="button" class="primary ack-button" id="ackBtn">Acknowledge</button>`;
-  }
-
-  route.innerHTML = `<div class="screen" aria-live="polite">
-      <p class="muted" style="margin:0">R-214 · Updated ${fmtClock(r.saveTs)} · v${state.openVersion}</p>
-      ${stops}
-      ${bodyHTML}
-    </div>`;
-
-  const ackBtn = document.getElementById("ackBtn");
-  if (ackBtn) ackBtn.addEventListener("click", () => acknowledge(state.openVersion));
-  const reloadBtn = document.getElementById("reloadBtn");
-  if (reloadBtn) reloadBtn.addEventListener("click", openRoute);
+  paint("phone", html);
 }
 
 function render() {
-  renderBoard();
-  renderDriver();
+  const now = Date.now();
+  advance(now);
+  renderBoard(now);
+  renderSummary(now);
+  renderPhone(now);
+  updateElapsed(now);
 }
 
-// ---- Wiring ----
-document.getElementById("saveBtn").addEventListener("click", saveReassignment);
-document.getElementById("pushToggle").addEventListener("click", togglePush);
+// ---- Wiring (event delegation) ----
+$("board").addEventListener("click", e => {
+  const b = e.target.closest("[data-action]");
+  if (b && b.dataset.action === "save") saveChange(b.dataset.driver);
+});
+$("phone").addEventListener("click", e => {
+  const b = e.target.closest("[data-action]");
+  if (!b) return;
+  const id = b.dataset.driver;
+  if (b.dataset.action === "open") openRoute(id);
+  if (b.dataset.action === "ack") acknowledge(id, Number(b.dataset.v));
+  if (b.dataset.action === "online") bringOnline(id);
+});
+$("phone").addEventListener("change", e => {
+  if (e.target.id === "driverSel") { state.selected = e.target.value; render(); }
+});
 
 function setupTheme() {
   const root = document.documentElement;
-  const btn = document.getElementById("theme");
+  const btn = $("theme");
   const apply = dark => {
     root.setAttribute("data-theme", dark ? "dark" : "light");
     btn.textContent = dark ? "Light mode" : "Dark mode";
@@ -285,8 +346,14 @@ function setupTheme() {
 
 setupTheme();
 render();
-// Re-render once a second so the mm:ss timers and the 3:00 overdue flag advance.
-setInterval(renderBoard, 1000);
+setInterval(() => {
+  const now = Date.now();
+  advance(now);
+  renderBoard(now);
+  renderSummary(now);
+  renderPhone(now);
+  updateElapsed(now);
+}, 1000);
 </script>
 </body>
 </html>

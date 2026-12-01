@@ -81,21 +81,29 @@ _____
 
 Today a reassignment takes 8–15 minutes to reach a driver, and RouteLogic sends no push on a route change (BUG-2044, Critical). Dispatchers close the gap by calling or texting the driver and then re-entering the change in RouteLogic, which costs them about 31 minutes a day. With Driver Alert + Acknowledgement, the moment a dispatcher saves a change, the assigned driver gets a push that opens the updated route. The driver taps Acknowledge once, and the dispatch board shows "Confirmed mm:ss" against that reassignment.
 
-Dispatchers stop calling drivers to check, and drivers are less likely to keep driving a stale route (UXR-02). Acknowledgement is an explicit driver tap, so the board only shows what a driver actually confirmed. The test runs on 3 accounts, including the at-risk enterprise account.
+Dispatchers stop calling drivers to check, and drivers are less likely to keep driving a stale route (UXR-02). Acknowledgement is an explicit driver tap, so the board only shows what a driver actually confirmed. Push is always on. A 20% driver holdout group receives no push and serves as the baseline. The test runs on 3 accounts, including the at-risk enterprise account.
 
 **Success metrics**
-- **Primary (M3):** ≥ 80% of reassignments acknowledged by the driver within 3 min of save, using server timestamps. Baseline: Weeks 1–2 with push off.
-- **North star:** median time from save to driver acknowledgement, down from the 8–15 minute propagation delay.
-- **Guardrails:** Core Dispatch CSAT ≥ 4.0 and Driver CSAT ≥ 4.0.
+- **Primary (M3):** ≥ 80% of reassignment chains acknowledged by the driver within 3 min of the latest save, using server timestamps. Baseline: the 20% driver holdout group (no push), measured over the same window as the pilot.
+- **North star:** median time from latest save to driver acknowledgement, down from the 8–15 minute propagation delay.
+- **Guardrails:** Core Dispatch CSAT ≥ 4.1 and Driver CSAT ≥ 4.3.
+
+**Metric rules (M3)**
+- One M3 result per chain, timed from the latest save. Each chain counts once.
+- Superseded versions are excluded from M3 and never go overdue.
+- The clock does not pause while a push is undelivered. Offline time counts against the 3:00 window.
+- Chains from low-signal routes (driver offline at save) are reported separately from the overall M3 figure.
+- The readout needs at least 300 chains.
 
 ### 2. The Details
 
 **User stories**
 
 1. **As a fleet dispatcher,** I want each reassignment to show "Confirmed mm:ss" or "Not confirmed," so that I stop calling drivers to check.
-   - Board row updates within 10 s of the driver's tap.
-   - Status is readable without a phone call.
-   - A reassignment still unconfirmed at 3:00 shows an Overdue flag.
+   - The board shows one row per driver chain, sorted: Not delivered → Overdue → Not confirmed → Confirmed.
+   - Status follows Sending → Not delivered (no delivery receipt in 30 s) → Delivered → "Confirmed mm:ss."
+   - A chain still unconfirmed 3:00 after its latest save shows an Overdue flag.
+   - The board row updates within 10 s of the driver's tap, and the status is readable without a phone call.
 
 2. **As a route driver,** I want a push that opens the changed route with one Acknowledge tap, so that I know my new stop order without reading a text thread.
    - Tapping the push opens the route screen at the saved version.
@@ -103,9 +111,9 @@ Dispatchers stop calling drivers to check, and drivers are less likely to keep d
    - One tap on Acknowledge records the confirmation, and the screen then shows "Acknowledged hh:mm:ss" from the server.
 
 3. **As a fleet dispatcher,** I want a second save to restart the clock, so that the board never shows an old acknowledgement as current.
-   - A new save sets the status to "Not confirmed" with the new save time.
-   - An acknowledgement of the earlier version does not close the new one.
-   - The clock runs from the latest save.
+   - A new save marks earlier unacknowledged versions "Superseded." They never go overdue and are excluded from M3.
+   - The board shows the version count per chain, e.g. "3 versions · 2 superseded."
+   - An acknowledgement of an earlier version does not close the new one. The clock runs from the latest save.
 
 **Screens to build (exactly 3)**
 
@@ -120,19 +128,20 @@ Dispatchers stop calling drivers to check, and drivers are less likely to keep d
    - After tap: "Acknowledged 14:03," with the button disabled.
    - If the route changes again while open: a "Route updated, review the new version" banner, and the Acknowledge button resets.
 3. **Success/confirmation: dispatch board reassignment row.**
-   - Reassignment ID, driver name, save time.
-   - Status: "Confirmed 02:14" or "Not confirmed."
-   - Overdue flag at 3:00, shown as text and an icon, not colour alone.
+   - Four driver rows (one marked Offline): driver, chain ID, version count with superseded count, latest status, elapsed time from the latest save.
+   - Status: Sending → Not delivered → Delivered → "Confirmed 02:14."
+   - Overdue flag at 3:00 from the latest save, shown as text and an icon, not colour alone.
+   - Save change button per driver row.
 
 **Functional requirements (from MUST HAVE)**
 
-1. A push is sent to the assigned driver within 10 s of save for ≥ 99% of saves, when push is enabled (pilot only).
+1. A push is sent to the assigned driver within 10 s of save for ≥ 99% of saves. Push is always on. For an offline driver, the push is queued, and "Not delivered" shows if no delivery receipt arrives within 30 s.
 2. 100% of push taps open the route screen at the saved route version ID.
 3. One tap on Acknowledge writes one acknowledgement event. The screen shows the server-confirmed time, and no device time is stored.
-4. Save time and acknowledgement time are recorded at server receipt. An acknowledgement applies only to the latest version, and a new save resets the status to "Not confirmed."
-5. The board shows "Confirmed mm:ss" (acknowledgement minus save) or "Not confirmed," and refreshes within 10 s.
-6. The Overdue flag appears at 3:00:00 when there is no acknowledgement.
-7. Push is off during the baseline and on during the pilot, behind a feature flag. Save and acknowledgement logging runs in both periods.
+4. Save time and acknowledgement time are recorded at server receipt. An acknowledgement applies only to the latest version. A new save marks earlier unacknowledged versions "Superseded" and starts a new clock.
+5. The board shows the status sequence Sending → Not delivered → Delivered → "Confirmed mm:ss" (acknowledgement minus latest save), sorted Not delivered → Overdue → Not confirmed → Confirmed, and refreshes within 10 s.
+6. The Overdue flag appears at 3:00:00 from the latest save when there is no acknowledgement. It never applies to superseded versions.
+7. A 20% driver holdout group is assigned per driver at pilot start. Holdout drivers receive no push, and each chain is logged with its holdout flag. Save and acknowledgement logging runs for every driver, holdout included.
 8. v1 accepts only changes within one driver's route. A driver-to-driver reassignment is blocked with "Not supported in v1."
 
 **Smart behaviors (If/Then)**
@@ -141,17 +150,17 @@ Dispatchers stop calling drivers to check, and drivers are less likely to keep d
 |---|---|
 | Save, driver taps Acknowledge within 3:00 | Board: "Confirmed mm:ss" (≤ 03:00). Counts toward M3. |
 | Save, no tap by 3:00 | Board: "Not confirmed" with Overdue flag. No re-push in v1 (S2 is Could). |
-| Second save before acknowledgement | Clock restarts from the new save. Board shows "Not confirmed" with the new save time. |
+| Second save before acknowledgement | Earlier unacknowledged version becomes "Superseded" (never overdue, excluded from M3). New version's clock starts at the new save. |
 | Driver taps Acknowledge on a superseded version | Tap is blocked. Screen shows "Route updated, review the new version" and reloads. |
-| Push not delivered (no signal) | Status stays "Not confirmed"; Overdue flag at 3:00. Dispatcher sees the flag. |
-| Driver opens the route with no push (baseline) | Acknowledge is still available and is logged the same way. |
+| No delivery receipt within 30 s (offline driver) | Status shows "Not delivered." The clock keeps running. "Bring online" delivers the queued push. Overdue at 3:00 from the save if still unconfirmed. |
+| Driver in the 20% holdout | No push is sent. Acknowledge is still available on the route screen and is logged the same way, with the holdout flag. |
 | Driver-to-driver reassignment attempted | Save is blocked with "Not supported in v1." |
 
 **Technical constraints (what not to build)**
 - No external APIs: no real push provider, maps, ETA service, or messaging integration in the prototype.
-- No login: the prototype uses one hard-coded driver and one dispatcher view.
+- No login: the prototype uses four hard-coded drivers (one offline) and one dispatcher view. The 20% holdout is a PRD design and is not shown in the UI.
 - `useState` only: no backend, no storage library. State resets on reload.
-- No driving-mode detection and no offline cache in this build.
+- No driving-mode detection and no offline route cache in this build. The offline driver's push queue is simulated.
 
 ### 3. The Logistics
 
@@ -167,6 +176,7 @@ Dispatchers stop calling drivers to check, and drivers are less likely to keep d
 
 **Edge cases**
 - **Double tap on Acknowledge:** the second tap is ignored; one event is logged.
+- **Driver offline at save:** the push is queued and shows "Not delivered" after 30 s. The clock keeps running. When the driver comes back online, the queued push delivers. A late acknowledgement counts, and the chain is reported as low-signal.
 - **Route changes while the driver has the screen open:** the banner appears, and a new Acknowledge is required.
 - **Device clock is wrong:** all timestamps come from the server, so device time is never used.
 - **Acknowledge tap fails (signal lost):** the button shows "Not sent, tap to retry." The screen never shows "Acknowledged" until the server confirms.
@@ -179,7 +189,7 @@ Dispatchers stop calling drivers to check, and drivers are less likely to keep d
 2. **Automatic re-push moved to Could.** It fires at 3:00, after the M3 window closes, so it cannot move M3. Leaving it out keeps the pilot to one push and one tap.
 
 **Evals (proposed targets)**
-1. **Accuracy:** 100% of acknowledgements in the pilot log carry the server save time and the matching route version ID. Check a sample of 50 per account.
+1. **Accuracy:** 100% of chains in the pilot log carry one M3 result timed from the latest server save, with the matching route version ID and holdout flag. Superseded versions are excluded. Check a sample of 50 chains per account.
 2. **Time on task:** median time from opening the route screen to the Acknowledge tap is ≤ 10 s, in a prototype test with 5 drivers.
 3. **Safety trigger:** 0 "Acknowledged" states shown without a server response, and 0 acknowledgements recorded against superseded versions, across the prototype test script and the pilot log.
 
@@ -189,4 +199,4 @@ _____
 
 _A visual or interactive model of your proposed solution._
 
-Prototype: `04-roadmap/prototype.html` (open in a browser; no dependencies). It shows the M3 core flow: a dispatcher saves a reassignment, the driver taps the push to the route screen and taps Acknowledge, and the board shows "Confirmed mm:ss", with the 3:00 overdue flag and a re-save that restarts the clock.
+Prototype: `04-roadmap/prototype.html` (open in a browser; no dependencies). It shows the M3 core flow across four drivers: a save starts a chain, the push is Sending → Delivered (or Not delivered for an offline driver), the driver taps Acknowledge, and the board sorts Not delivered and Overdue chains first. A re-save supersedes earlier unacknowledged versions, and "Bring online" delivers a queued push.
